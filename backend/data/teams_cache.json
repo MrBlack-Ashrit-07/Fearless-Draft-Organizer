@@ -1,0 +1,104 @@
+{
+  "teams": {
+    "Cloud9": {
+      "macro_note": "Prioritizes early bot-side prio and dragon stacking (68% First Dragon rate).",
+      "roster": {
+        "Top": {
+          "player": "Thanatos",
+          "pool": [
+            {"champion": "Aatrox", "games": 9, "win_rate": 0.67},
+            {"champion": "K'Sante", "games": 11, "win_rate": 0.64},
+            {"champion": "Renekton", "games": 6, "win_rate": 0.50},
+            {"champion": "Rumble", "games": 4, "win_rate": 0.75}
+          ]
+        },
+        "Jungle": {
+          "player": "Blaber",
+          "pool": [
+            {"champion": "Sejuani", "games": 10, "win_rate": 0.60},
+            {"champion": "Viego", "games": 8, "win_rate": 0.63},
+            {"champion": "Xin Zhao", "games": 7, "win_rate": 0.57},
+            {"champion": "Wukong", "games": 5, "win_rate": 0.60}
+          ]
+        },
+        "Mid": {
+          "player": "Loki",
+          "pool": [
+            {"champion": "Azir", "games": 12, "win_rate": 0.67},
+            {"champion": "Orianna", "games": 9, "win_rate": 0.56},
+            {"champion": "Syndra", "games": 6, "win_rate": 0.67},
+            {"champion": "Ahri", "games": 5, "win_rate": 0.60}
+          ]
+        },
+        "ADC": {
+          "player": "Berserker",
+          "pool": [
+            {"champion": "Kai'Sa", "games": 11, "win_rate": 0.73},
+            {"champion": "Varus", "games": 8, "win_rate": 0.63},
+            {"champion": "Xayah", "games": 7, "win_rate": 0.57},
+            {"champion": "Ezreal", "games": 6, "win_rate": 0.50}
+          ]
+        },
+        "Support": {
+          "player": "Vulcan",
+          "pool": [
+            {"champion": "Nautilus", "games": 10, "win_rate": 0.60},
+            {"champion": "Rell", "games": 8, "win_rate": 0.63},
+            {"champion": "Alistar", "games": 7, "win_rate": 0.57},
+            {"champion": "Braum", "games": 5, "win_rate": 0.60}
+          ]
+        }
+      }
+    },
+    "T1": {
+      "macro_note": "Heavy mid-lane tempo control with aggressive Baron setups around 20-23 minutes.",
+      "roster": {
+        "Top": {
+          "player": "Doran",
+          "pool": [
+            {"champion": "Gnar", "games": 10, "win_rate": 0.70},
+            {"champion": "Gragas", "games": 7, "win_rate": 0.57},
+            {"champion": "Ambessa", "games": 5, "win_rate": 0.80},
+            {"champion": "Jax", "games": 6, "win_rate": 0.67}
+          ]
+        },
+        "Jungle": {
+          "player": "Oner",
+          "pool": [
+            {"champion": "Lee Sin", "games": 11, "win_rate": 0.73},
+            {"champion": "Vi", "games": 9, "win_rate": 0.67},
+            {"champion": "Maokai", "games": 6, "win_rate": 0.50},
+            {"champion": "Poppy", "games": 5, "win_rate": 0.60}
+          ]
+        },
+        "Mid": {
+          "player": "Faker",
+          "pool": [
+            {"champion": "Azir", "games": 14, "win_rate": 0.71},
+            {"champion": "Orianna", "games": 10, "win_rate": 0.70},
+            {"champion": "Taliyah", "games": 7, "win_rate": 0.71},
+            {"champion": "Ahri", "games": 8, "win_rate": 0.63}
+          ]
+        },
+        "ADC": {
+          "player": "Gumayusi",
+          "pool": [
+            {"champion": "Varus", "games": 12, "win_rate": 0.75},
+            {"champion": "Jhin", "games": 9, "win_rate": 0.67},
+            {"champion": "Xayah", "games": 8, "win_rate": 0.63},
+            {"champion": "Ashe", "games": 7, "win_rate": 0.71}
+          ]
+        },
+        "Support": {
+          "player": "Keria",
+          "pool": [
+            {"champion": "Bard", "games": 9, "win_rate": 0.78},
+            {"champion": "Renata Glasc", "games": 8, "win_rate": 0.75},
+            {"champion": "Rakan", "games": 10, "win_rate": 0.60},
+            {"champion": "Nautilus", "games": 7, "win_rate": 0.57}
+          ]
+        }
+      }
+    }
+  }
+}

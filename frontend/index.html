@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fearless Draft Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090d;
+      --surface: #0d1117;
+      --surface-2: #121821;
+      --border: #1e2633;
+      --blue: #0ea5e9;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(14, 165, 233, 0.08), transparent 60%),
+        linear-gradient(to right, rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      color: #e6edf3;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .panel {
+      background: linear-gradient(180deg, rgba(18, 24, 33, 0.92), rgba(13, 17, 23, 0.96));
+      border: 1px solid var(--border);
+    }
+    .champ-card {
+      transition: transform 140ms ease, border-color 140ms ease, filter 140ms ease;
+    }
+    .champ-card:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+    .active-pulse {
+      animation: pulseBorder 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.45); }
+      50% { box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12); }
+    }
+    .active-pulse-red {
+      animation: pulseBorderRed 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseBorderRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.12); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0e14; }
+    ::-webkit-scrollbar-thumb { background: #263042; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <!-- Top Broadcast Bar -->
+  <header class="sticky top-0 z-30 border-b border-[#1e2633] bg-[#07090d]/90 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-5 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-sky-500/10 border border-sky-500/40 flex items-center justify-center">
+          <span class="mono text-sky-400 font-bold text-xs">FD</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-bold tracking-wider uppercase text-white">Fearless Console</h1>
+            <span id="modeBadge" class="mono text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase">HARD</span>
+          </div>
+          <p class="text-[11px] text-slate-500">Macro Scouting &amp; Series Draft Engine</p>
+        </div>
+      </div>
+
+      <!-- Series Timeline -->
+      <div id="gameTabs" class="hidden md:flex items-center gap-1.5 bg-[#0d1117] border border-[#1e2633] p-1 rounded-lg"></div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="nextGame()" id="nextGameBtn"
+          class="px-3.5 py-1.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold tracking-wide transition">
+          LOCK &amp; NEXT GAME →
+        </button>
+        <button onclick="resetSeries()"
+          class="px-3 py-1.5 rounded bg-[#121821] hover:bg-[#1a2230] border border-[#242e3d] text-slate-300 text-xs font-medium transition">
+          RESET
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-5 py-5">
+    <!-- Turn Strip -->
+    <div id="turnStrip" class="mb-5 px-4 py-2.5 rounded-lg border border-[#1e2633] bg-[#0d1117] flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span id="turnDot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+        <span id="turnText" class="text-xs font-semibold tracking-wide uppercase text-slate-200">Loading match state...</span>
+      </div>
+      <div class="flex items-center gap-4 text-[11px] mono text-slate-400">
+        <span>LOCKED: <strong id="lockedCount" class="text-amber-400">0</strong></span>
+        <span id="patchLabel">DDRAGON: LOADING</span>
+      </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="errorBox" class="hidden mb-4 px-4 py-2.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-200 text-xs font-medium"></div>
+
+    <!-- 3-Column Console -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- BLUE SIDE -->
+      <section class="lg:col-span-3 space-y-4">
+        <div class="panel rounded-xl overflow-hidden border-t-2 border-t-sky-500">
+          <div class="px-4 py-3 flex items-center justify-between border-b border-[#1e2633]">
+            <div>
+              <div class="mono text-[10px] text-sky-400 uppercase tracking-widest">Blue Side</div>
+              <h2 id="blueTitle" class="text-lg font-extrabold tracking-tight text-white">Cloud9</h2>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20">PICK 1</span>
+          </div>
+
+          <!-- Blue Bans -->
+          <div class="px-4 py-3 border-b border-[#1e2633] bg-[#090c11]">
+            <div class="mono text-[10px] text-slate-500 uppercase tracking-wider mb-2">Bans (5)</div>
+            <div id="blueBans" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <!-- Blue Picks -->
+          <div id="bluePicks" class="p-3 space-y-2"></div>
+        </div>
+
+        <!-- Blue Pool Squeeze -->
+        <div class="panel rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="mono text-[10px] uppercase tracking-widest text-amber-400">Pool Squeeze · Blue</span>
+          </div>
+          <div id="blueAlerts" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- CENTER: CHAMPION POOL -->
+      <section class="lg:col-span-6 space-y-4">
+        <div class="panel rounded-xl p-4">
+          <!-- Search & Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="relative flex-1 min-w-[200px]">
+              <input id="searchInput" type="text" placeholder="Filter champion..." oninput="renderChampions()"
+                class="w-full pl-3.5 pr-3 py-2 rounded-lg bg-[#07090d] border border-[#242e3d] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-slate-600"></span>Used</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-sm bg-amber-500/80"></span>Fearless Locked</span>
+            </div>
+          </div>
+
+          <!-- Grid -->
+          <div id="champGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 max-h-[500px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Fearless Lockout Strip -->
+        <div class="panel rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="mono text-[10px] uppercase tracking-widest text-slate-400">Fearless Lockout Vault (Previous Games)</span>
+          </div>
+          <div id="lockedList" class="flex flex-wrap gap-2 text-xs text-slate-500">No champions locked yet. Complete Game 1 and advance.</div>
+        </div>
+      </section>
+
+      <!-- RED SIDE -->
+      <section class="lg:col-span-3 space-y-4">
+        <div class="panel rounded-xl overflow-hidden border-t-2 border-t-rose-500">
+          <div class="px-4 py-3 flex items-center justify-between border-b border-[#1e2633]">
+            <div>
+              <div class="mono text-[10px] text-rose-400 uppercase tracking-widest">Red Side</div>
+              <h2 id="redTitle" class="text-lg font-extrabold tracking-tight text-white">T1</h2>
+            </div>
+            <span class="mono text-[10px] px-2 py-1 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">COUNTER</span>
+          </div>
+
+          <!-- Red Bans -->
+          <div class="px-4 py-3 border-b border-[#1e2633] bg-[#090c11]">
+            <div class="mono text-[10px] text-slate-500 uppercase tracking-wider mb-2">Bans (5)</div>
+            <div id="redBans" class="grid grid-cols-5 gap-1.5"></div>
+          </div>
+
+          <!-- Red Picks -->
+          <div id="redPicks" class="p-3 space-y-2"></div>
+        </div>
+
+        <!-- Red Pool Squeeze -->
+        <div class="panel rounded-xl p-3.5">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="mono text-[10px] uppercase tracking-widest text-amber-400">Pool Squeeze · Red</span>
+          </div>
+          <div id="redAlerts" class="space-y-2"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const API = "http://127.0.0.1:8000";
+    let ddragonVersion = "14.24.1";
+    let teamsData = {};
+    let state = null;
+    let allChampions = [];
+
+    // Map display names to Riot Data Dragon IDs where they differ
+    const DDRAGON_FIX = {
+      "K'Sante": "KSante",
+      "Kai'Sa": "Kaisa",
+      "Lee Sin": "LeeSin",
+      "Renata Glasc": "Renata",
+      "Xin Zhao": "XinZhao",
+      "Wukong": "MonkeyKing",
+    };
+
+    function champImgUrl(name) {
+      const id = DDRAGON_FIX[name] || name.replace(/[^a-zA-Z0-9]/g, "");
+      return `https://ddragon.leagueoflegends.com/cdn/${ddragonVersion}/img/champion/${id}.png`;
+    }
+
+    async function init() {
+      // Load latest patch version for crisp portraits
+      try {
+        const vRes = await fetch("https://ddragon.leagueoflegends.com/api/versions.json");
+        const versions = await vRes.json();
+        if (versions && versions[0]) ddragonVersion = versions[0];
+      } catch (_) {}
+      document.getElementById("patchLabel").textContent = `PATCH ${ddragonVersion}`;
+
+      const teamsRes = await fetch(`${API}/api/teams`);
+      teamsData = await teamsRes.json();
+
+      const set = new Set();
+      Object.values(teamsData).forEach(team => {
+        Object.values(team.roster).forEach(r => r.pool.forEach(p => set.add(p.champion)));
+      });
+      allChampions = Array.from(set).sort();
+
+      await fetchState();
+    }
+
+    async function fetchState() {
+      const res = await fetch(`${API}/api/series/state`);
+      state = await res.json();
+      render();
+    }
+
+    async function pickChamp(champ) {
+      showError("");
+      const res = await fetch(`${API}/api/series/action`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ champion: champ })
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        showError(err.detail || "Action failed");
+        return;
+      }
+      state = await res.json();
+      render();
+    }
+
+    async function nextGame() {
+      showError("");
+      const res = await fetch(`${API}/api/series/next-game`, { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json();
+        showError(err.detail || "Cannot advance game");
+        return;
+      }
+      state = await res.json();
+      render();
+    }
+
+    async function resetSeries() {
+      showError("");
+      const res = await fetch(`${API}/api/series/reset`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blue_team: "Cloud9", red_team: "T1", mode: "hard" })
+      });
+      state = await res.json();
+      render();
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("errorBox");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.classList.remove("hidden");
+        el.textContent = msg;
+      }
+    }
+
+    function renderGameTabs() {
+      const tabs = document.getElementById("gameTabs");
+      tabs.innerHTML = [1, 2, 3, 4, 5].map(n => {
+        const isActive = n === state.game_number;
+        const isPast = n < state.game_number;
+        return `
+          <div class="px-3 py-1 rounded text-[11px] mono font-semibold ${
+            isActive
+              ? "bg-sky-500/20 text-sky-300 border border-sky-500/40"
+              : isPast
+              ? "text-slate-500 line-through"
+              : "text-slate-600"
+          }">G${n}</div>
+        `;
+      }).join("");
+    }
+
+    function renderBans(elId, bans, side) {
+      const el = document.getElementById(elId);
+      const isTurn = state.next_turn && state.next_turn.side === side && state.next_turn.action === "ban";
+      el.innerHTML = [0, 1, 2, 3, 4].map(i => {
+        const c = bans[i];
+        const activeSlot = isTurn && state.next_turn.slot === i + 1;
+        if (c) {
+          return `
+            <div title="${c}" class="relative aspect-square rounded overflow-hidden border border-slate-700 bg-slate-900">
+              <img src="${champImgUrl(c)}" alt="${c}" class="w-full h-full object-cover grayscale opacity-55" />
+              <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-rose-500/70 to-transparent" style="clip-path: polygon(0 92%, 92% 0, 100% 8%, 8% 100%);"></div>
+            </div>
+          `;
+        }
+        return `
+          <div class="aspect-square rounded border ${
+            activeSlot
+              ? side === "blue" ? "border-sky-400 active-pulse bg-sky-500/10" : "border-rose-400 active-pulse-red bg-rose-500/10"
+              : "border-[#1e2633] bg-[#07090d]"
+          } flex items-center justify-center mono text-[9px] text-slate-600">B${i + 1}</div>
+        `;
+      }).join("");
+    }
+
+    function renderPicks(elId, picks, side) {
+      const el = document.getElementById(elId);
+      const isTurn = state.next_turn && state.next_turn.side === side && state.next_turn.action === "pick";
+      const accent = side === "blue" ? "sky" : "rose";
+      el.innerHTML = [0, 1, 2, 3, 4].map(i => {
+        const c = picks[i];
+        const activeSlot = isTurn && state.next_turn.slot === i + 1;
+        if (c) {
+          return `
+            <div class="flex items-center gap-3 p-1.5 rounded-lg bg-[#090c11] border border-${accent}-500/30">
+              <img src="${champImgUrl(c)}" alt="${c}" class="w-11 h-11 rounded object-cover border border-${accent}-500/40" />
+              <div class="min-w-0">
+                <div class="mono text-[9px] uppercase text-${accent}-400">Pick ${i + 1}</div>
+                <div class="text-sm font-semibold text-white truncate">${c}</div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex items-center gap-3 p-1.5 rounded-lg border ${
+            activeSlot
+              ? side === "blue" ? "border-sky-400 active-pulse bg-sky-500/10" : "border-rose-400 active-pulse-red bg-rose-500/10"
+              : "border-[#1e2633] bg-[#07090d]/70"
+          }">
+            <div class="w-11 h-11 rounded bg-[#0d1117] border border-[#1e2633] flex items-center justify-center mono text-[10px] text-slate-600">${side === "blue" ? "B" : "R"}${i + 1}</div>
+            <div class="text-xs text-slate-500 font-medium">${activeSlot ? "Selecting..." : "Open Slot"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAlerts(elId, alerts) {
+      const el = document.getElementById(elId);
+      if (!alerts || alerts.length === 0) {
+        el.innerHTML = `<div class="text-xs text-slate-500">All roles have 3+ comfort picks open.</div>`;
+        return;
+      }
+      el.innerHTML = alerts.map(a => {
+        const crit = a.status === "critical";
+        return `
+          <div class="p-2.5 rounded-lg border ${crit ? "bg-rose-950/35 border-rose-500/40" : "bg-amber-950/25 border-amber-500/35"}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold ${crit ? "text-rose-300" : "text-amber-300"}">${a.player} <span class="font-normal text-slate-400">· ${a.role}</span></span>
+              <span class="mono text-[10px] px-1.5 py-0.5 rounded ${crit ? "bg-rose-500/20 text-rose-200" : "bg-amber-500/20 text-amber-200"}">${a.remaining_count} LEFT</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1">${a.recommendation}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChampions() {
+      if (!state) return;
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const g = state.current_game;
+      const usedNow = new Set([...g.blue_bans, ...g.red_bans, ...g.blue_picks, ...g.red_picks]);
+      const side = state.next_turn ? state.next_turn.side : "blue";
+      const locked = new Set(side === "blue" ? state.locked_blue : state.locked_red);
+
+      const grid = document.getElementById("champGrid");
+      grid.innerHTML = allChampions
+        .filter(c => c.toLowerCase().includes(q))
+        .map(c => {
+          const isUsed = usedNow.has(c);
+          const isLocked = locked.has(c);
+          const disabled = isUsed || isLocked || !state.next_turn;
+          return `
+            <button onclick="pickChamp('${c.replace(/'/g, "\\'")}')" ${disabled ? "disabled" : ""}
+              class="champ-card group relative rounded-lg overflow-hidden border bg-[#07090d] text-left ${
+                isLocked
+                  ? "border-amber-500/30 opacity-45 cursor-not-allowed"
+                  : isUsed
+                  ? "border-[#1e2633] opacity-30 cursor-not-allowed"
+                  : "border-[#242e3d] cursor-pointer"
+              }">
+              <div class="relative aspect-square overflow-hidden">
+                <img src="${champImgUrl(c)}" alt="${c}" loading="lazy"
+                  class="w-full h-full object-cover ${isLocked || isUsed ? "grayscale" : "group-hover:scale-105 transition-transform duration-150"}" />
+                ${isLocked ? `<span class="absolute top-1 right-1 mono text-[9px] px-1 py-0.5 rounded bg-amber-500 text-black font-bold">LOCK</span>` : ""}
+              </div>
+              <div class="px-1.5 py-1 text-[11px] font-medium truncate text-center ${isLocked ? "text-amber-300/80 line-through" : "text-slate-200"}">${c}</div>
+            </button>
+          `;
+        }).join("");
+    }
+
+    function render() {
+      document.getElementById("modeBadge").textContent = state.mode;
+      document.getElementById("blueTitle").textContent = state.blue_team;
+      document.getElementById("redTitle").textContent = state.red_team;
+
+      const dot = document.getElementById("turnDot");
+      const text = document.getElementById("turnText");
+      if (state.next_turn) {
+        const { side, action, slot } = state.next_turn;
+        dot.className = `w-2.5 h-2.5 rounded-full ${side === "blue" ? "bg-sky-400" : "bg-rose-400"}`;
+        text.innerHTML = `<span class="${side === "blue" ? "text-sky-400" : "text-rose-400"}">${side === "blue" ? state.blue_team : state.red_team}</span> · ${action} ${slot}`;
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+        text.innerHTML = `<span class="text-emerald-400">Game ${state.game_number} Complete</span> — Advance to lock picks under Fearless rules`;
+      }
+
+      const g = state.current_game;
+      renderGameTabs();
+      renderBans("blueBans", g.blue_bans, "blue");
+      renderBans("redBans", g.red_bans, "red");
+      renderPicks("bluePicks", g.blue_picks, "blue");
+      renderPicks("redPicks", g.red_picks, "red");
+
+      const allLocked = Array.from(new Set([...state.locked_blue, ...state.locked_red]));
+      document.getElementById("lockedCount").textContent = allLocked.length;
+      document.getElementById("lockedList").innerHTML = allLocked.length
+        ? allLocked.map(c => `
+            <div class="flex items-center gap-1.5 pr-2 rounded bg-[#07090d] border border-amber-500/25 overflow-hidden">
+              <img src="${champImgUrl(c)}" alt="${c}" class="w-6 h-6 object-cover grayscale opacity-70" />
+              <span class="text-[11px] text-amber-200/80 line-through">${c}</span>
+            </div>
+          `).join("")
+        : "No champions locked yet. Complete Game 1 and advance.";
+
+      renderAlerts("blueAlerts", state.squeeze_alerts.blue);
+      renderAlerts("redAlerts", state.squeeze_alerts.red);
+      renderChampions();
+    }
+
+    init();
+  </script>
+</body>
+</html>
