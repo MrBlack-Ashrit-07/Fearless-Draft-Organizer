@@ -1,116 +1,357 @@
-from typing import Dict, List, Literal, Set
-from pydantic import BaseModel
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, replace
+from uuid import uuid4
 
-# Standard pro LoL 20-step pick/ban sequence
-DRAFT_SEQUENCE = [
-    ("blue", "ban", 1), ("red", "ban", 1), ("blue", "ban", 2),
-    ("red", "ban", 2), ("blue", "ban", 3), ("red", "ban", 3),
-    ("blue", "pick", 1), ("red", "pick", 1), ("red", "pick", 2),
-    ("blue", "pick", 2), ("blue", "pick", 3), ("red", "pick", 3),
-    ("red", "ban", 4), ("blue", "ban", 4), ("red", "ban", 5),
-    ("blue", "ban", 5),
-    ("red", "pick", 4), ("blue", "pick", 4), ("blue", "pick", 5),
-    ("red", "pick", 5),
-]
+from .analytics import analyze_draft
 
-class GameDraft(BaseModel):
-    blue_bans: List[str] = []
-    red_bans: List[str] = []
-    blue_picks: List[str] = []
-    red_picks: List[str] = []
 
-class SeriesState:
-    def __init__(self, blue_team: str, red_team: str, mode: Literal["hard", "soft"] = "hard"):
-        self.blue_team = blue_team
-        self.red_team = red_team
-        self.mode = mode  # "hard" locks for both teams; "soft" locks per team
-        self.games: List[GameDraft] = [GameDraft()]
-        self.current_game_idx = 0
+@dataclass(frozen=True)
+class DraftTurn:
+    side: str
+    action: str
+    slot: int
 
-    @property
-    def current_game(self) -> GameDraft:
-        return self.games[self.current_game_idx]
 
-    @property
-    def step_index(self) -> int:
-        g = self.current_game
-        return len(g.blue_bans) + len(g.red_bans) + len(g.blue_picks) + len(g.red_picks)
+DRAFT_SEQUENCE = (
+    DraftTurn("blue", "ban", 1),
+    DraftTurn("red", "ban", 1),
+    DraftTurn("blue", "ban", 2),
+    DraftTurn("red", "ban", 2),
+    DraftTurn("blue", "ban", 3),
+    DraftTurn("red", "ban", 3),
+    DraftTurn("blue", "pick", 1),
+    DraftTurn("red", "pick", 1),
+    DraftTurn("red", "pick", 2),
+    DraftTurn("blue", "pick", 2),
+    DraftTurn("blue", "pick", 3),
+    DraftTurn("red", "pick", 3),
+    DraftTurn("red", "ban", 4),
+    DraftTurn("blue", "ban", 4),
+    DraftTurn("blue", "ban", 5),
+    DraftTurn("red", "ban", 5),
+    DraftTurn("red", "pick", 4),
+    DraftTurn("blue", "pick", 4),
+    DraftTurn("blue", "pick", 5),
+    DraftTurn("red", "pick", 5),
+)
 
-    def get_locked_champions(self, team_side: Literal["blue", "red"]) -> Set[str]:
-        """Returns champions locked out from previous games under Fearless rules."""
-        locked: Set[str] = set()
-        for g in self.games[:self.current_game_idx]:
-            if self.mode == "hard":
-                locked.update(g.blue_picks)
-                locked.update(g.red_picks)
-            else:
-                locked.update(g.blue_picks if team_side == "blue" else g.red_picks)
-        return locked
 
-    def get_unavailable_this_game(self, team_side: Literal["blue", "red"]) -> Set[str]:
-        g = self.current_game
-        used_now = set(g.blue_bans + g.red_bans + g.blue_picks + g.red_picks)
-        return used_now.union(self.get_locked_champions(team_side))
+@dataclass(frozen=True)
+class GameDraft:
+    blue_team_id: str
+    red_team_id: str
+    blue_bans: tuple[str, ...] = ()
+    red_bans: tuple[str, ...] = ()
+    blue_picks: tuple[str, ...] = ()
+    red_picks: tuple[str, ...] = ()
+    winner: str | None = None
 
-    def make_action(self, champion: str) -> Dict:
-        if self.step_index >= len(DRAFT_SEQUENCE):
-            raise ValueError("Current game draft is complete. Advance to next game.")
 
-        side, action, _ = DRAFT_SEQUENCE[self.step_index]
-        unavailable = self.get_unavailable_this_game(side)
-        if champion in unavailable:
-            raise ValueError(f"{champion} is already picked, banned, or Fearless-locked.")
+@dataclass(frozen=True)
+class _SeriesState:
+    series_id: str
+    mode: str
+    best_of: int
+    current_game_number: int
+    games: tuple[GameDraft, ...]
 
-        g = self.current_game
-        if side == "blue" and action == "ban":
-            g.blue_bans.append(champion)
-        elif side == "red" and action == "ban":
-            g.red_bans.append(champion)
-        elif side == "blue" and action == "pick":
-            g.blue_picks.append(champion)
-        else:
-            g.red_picks.append(champion)
 
-        return self.to_dict()
+class DraftStateError(ValueError):
+    """Raised when a draft command violates the current series rules."""
 
-    def advance_game(self) -> Dict:
-        if len(self.games) >= 5:
-            raise ValueError("Maximum Bo5 series length reached.")
-        self.games.append(GameDraft())
-        self.current_game_idx += 1
-        return self.to_dict()
 
-    def calculate_pool_squeeze(self, team_data: Dict, side: Literal["blue", "red"]) -> List[Dict]:
-        unavailable = self.get_unavailable_this_game(side)
-        alerts = []
-        for role, info in team_data["roster"].items():
-            remaining = [p for p in info["pool"] if p["champion"] not in unavailable]
-            if len(remaining) <= 2:
-                status = "critical" if len(remaining) <= 1 else "warning"
-                top_target = remaining[0]["champion"] if remaining else "None left"
-                alerts.append({
-                    "role": role,
-                    "player": info["player"],
-                    "remaining_count": len(remaining),
-                    "remaining_champions": remaining,
-                    "status": status,
-                    "recommendation": f"Ban {top_target} to force {info['player']} off comfort."
-                })
-        return alerts
+def _catalog_ids(catalog, name):
+    if isinstance(catalog, Mapping):
+        ids = set(catalog)
+    elif isinstance(catalog, Iterable) and not isinstance(catalog, (str, bytes)):
+        ids = set(catalog)
+    else:
+        raise TypeError(f"{name} must be a mapping or an iterable of IDs")
 
-    def to_dict(self) -> Dict:
+    if not all(isinstance(item, str) and item for item in ids):
+        raise ValueError(f"{name} IDs must be non-empty strings")
+    return frozenset(ids)
+
+
+def _field_for(turn):
+    suffix = "bans" if turn.action == "ban" else "picks"
+    return f"{turn.side}_{suffix}"
+
+
+class DraftStateMachine:
+    """Validate series draft commands and expose detached state snapshots."""
+
+    def __init__(self, champion_catalog, team_catalog):
+        self._champion_ids = _catalog_ids(champion_catalog, "champion catalog")
+        self._team_ids = _catalog_ids(team_catalog, "team catalog")
+        self._champions = champion_catalog if isinstance(champion_catalog, Mapping) else None
+        self._teams = team_catalog if isinstance(team_catalog, Mapping) else None
+        self._series = None
+
+    def reset_series(self, team_a, team_b, mode, best_of):
+        if not isinstance(team_a, str) or team_a not in self._team_ids:
+            raise DraftStateError(f"Unknown team ID: {team_a!r}")
+        if not isinstance(team_b, str) or team_b not in self._team_ids:
+            raise DraftStateError(f"Unknown team ID: {team_b!r}")
+        if team_a == team_b:
+            raise DraftStateError("A team cannot play against itself")
+        if mode not in ("hard", "soft"):
+            raise DraftStateError("mode must be 'hard' or 'soft'")
+        if type(best_of) is not int or best_of not in (3, 5):
+            raise DraftStateError("best_of must be 3 or 5")
+
+        self._series = _SeriesState(
+            series_id=str(uuid4()),
+            mode=mode,
+            best_of=best_of,
+            current_game_number=1,
+            games=(GameDraft(blue_team_id=team_a, red_team_id=team_b),),
+        )
+        return self.snapshot()
+
+    def submit_action(self, champion_id):
+        series = self._require_series()
+        game = series.games[-1]
+        step_index = self._step_index(game)
+
+        if step_index >= len(DRAFT_SEQUENCE):
+            raise DraftStateError("Draft complete — advance to next game.")
+        if not isinstance(champion_id, str) or champion_id not in self._champion_ids:
+            raise DraftStateError(f"Champion ID is not in the catalog: {champion_id!r}")
+
+        unavailable = self._unavailable_now(game, step_index)
+        if champion_id in unavailable:
+            raise DraftStateError(f"Champion {champion_id!r} is unavailable in this game")
+
+        turn = DRAFT_SEQUENCE[step_index]
+        locked_blue, locked_red = self._locked_champions(series)
+        locked = locked_blue if turn.side == "blue" else locked_red
+        if champion_id in locked:
+            raise DraftStateError(f"Champion {champion_id!r} is locked for {turn.side}")
+
+        field = _field_for(turn)
+        updated_game = replace(game, **{field: getattr(game, field) + (champion_id,)})
+        self._replace_current_game(updated_game)
+        return self.snapshot()
+
+    def undo_last_action(self):
+        series = self._require_series()
+        game = series.games[-1]
+        step_index = self._step_index(game)
+        if step_index == 0:
+            return self.snapshot()
+
+        turn = DRAFT_SEQUENCE[step_index - 1]
+        field = _field_for(turn)
+        updated_game = replace(game, **{field: getattr(game, field)[:-1]})
+        self._replace_current_game(updated_game)
+        return self.snapshot()
+
+    def advance_game(self, winner=None):
+        series = self._require_series()
+        game = series.games[-1]
+        if self._step_index(game) != len(DRAFT_SEQUENCE):
+            raise DraftStateError("The current game draft is not complete")
+        if series.current_game_number >= series.best_of:
+            raise DraftStateError("Cannot advance beyond the best-of limit")
+        if winner not in (None, "blue", "red"):
+            raise DraftStateError("winner must be 'blue', 'red', or None")
+
+        finished_game = replace(game, winner=winner)
+        next_game = GameDraft(
+            blue_team_id=game.blue_team_id,
+            red_team_id=game.red_team_id,
+        )
+        self._series = replace(
+            series,
+            current_game_number=series.current_game_number + 1,
+            games=series.games[:-1] + (finished_game, next_game),
+        )
+        return self.snapshot()
+
+    def swap_sides(self):
+        series = self._require_series()
+        game = series.games[-1]
+        if self._step_index(game) != 0:
+            raise DraftStateError("Sides can only be swapped before the draft starts")
+        if series.current_game_number == 1:
+            raise DraftStateError("Sides can only be swapped for an upcoming game")
+
+        updated_game = replace(
+            game,
+            blue_team_id=game.red_team_id,
+            red_team_id=game.blue_team_id,
+        )
+        self._replace_current_game(updated_game)
+        return self.snapshot()
+
+    def restore(self, snapshot):
+        """Validate and load a previously saved snapshot, or clear if None."""
+        if snapshot is None:
+            self._series = None
+            return None
+        if not isinstance(snapshot, Mapping):
+            raise DraftStateError("Snapshot must be a mapping")
+
+        series_id = snapshot.get("series_id")
+        games = snapshot.get("games")
+        if not isinstance(series_id, str) or not series_id.strip():
+            raise DraftStateError("Snapshot series_id must be a non-empty string")
+        if not isinstance(games, list) or not games:
+            raise DraftStateError("Snapshot must contain at least one game")
+        if snapshot.get("current_game_number", len(games)) != len(games):
+            raise DraftStateError("Snapshot current_game_number does not match games")
+
+        replayed = DraftStateMachine(self._champion_ids, self._team_ids)
+        first = games[0]
+        if not isinstance(first, Mapping):
+            raise DraftStateError("Each game in snapshot must be a mapping")
+        replayed.reset_series(
+            first.get("blue_team_id"),
+            first.get("red_team_id"),
+            snapshot.get("mode"),
+            snapshot.get("best_of"),
+        )
+
+        for index, game in enumerate(games):
+            if not isinstance(game, Mapping):
+                raise DraftStateError("Each game in snapshot must be a mapping")
+            current = replayed._series.games[-1]
+            teams = (game.get("blue_team_id"), game.get("red_team_id"))
+            if index > 0 and teams == (current.red_team_id, current.blue_team_id):
+                replayed.swap_sides()
+            elif teams != (current.blue_team_id, current.red_team_id):
+                raise DraftStateError("Snapshot game teams do not match series teams")
+
+            lists = {}
+            for side in ("blue", "red"):
+                for suffix in ("bans", "picks"):
+                    key = f"{side}_{suffix}"
+                    value = game.get(key)
+                    if not isinstance(value, list):
+                        raise DraftStateError(f"Snapshot {key} must be a list")
+                    lists[key] = value
+
+            total = sum(len(items) for items in lists.values())
+            if total > len(DRAFT_SEQUENCE):
+                raise DraftStateError("Snapshot game exceeds 20 draft actions")
+            is_last = index == len(games) - 1
+            if not is_last and total != len(DRAFT_SEQUENCE):
+                raise DraftStateError("Completed games in snapshot must have 20 actions")
+            if is_last and game.get("winner") is not None:
+                raise DraftStateError("Active game in snapshot cannot have a winner")
+
+            expected_counts = {key: 0 for key in lists}
+            for turn in DRAFT_SEQUENCE[:total]:
+                expected_counts[_field_for(turn)] += 1
+            if {key: len(items) for key, items in lists.items()} != expected_counts:
+                raise DraftStateError("Snapshot draft lists do not align with turn order")
+
+            for turn in DRAFT_SEQUENCE[:total]:
+                replayed.submit_action(lists[_field_for(turn)][turn.slot - 1])
+            if not is_last:
+                replayed.advance_game(game.get("winner"))
+
+        self._series = replace(replayed._series, series_id=series_id)
+        return self.snapshot()
+
+    def analyze(self):
+        self._require_series()
+        if self._champions is None or self._teams is None:
+            raise DraftStateError("Analytics needs champion and team catalogs keyed by ID")
+        return analyze_draft(self.snapshot(), self._teams, self._champions)
+
+    def snapshot(self):
+        if self._series is None:
+            return None
+
+        series = self._series
+        game = series.games[-1]
+        step_index = self._step_index(game)
         next_turn = None
-        if self.step_index < len(DRAFT_SEQUENCE):
-            side, action, slot = DRAFT_SEQUENCE[self.step_index]
-            next_turn = {"side": side, "action": action, "slot": slot}
+        if step_index < len(DRAFT_SEQUENCE):
+            turn = DRAFT_SEQUENCE[step_index]
+            next_turn = {"side": turn.side, "action": turn.action, "slot": turn.slot}
 
+        locked_blue, locked_red = self._locked_champions(series)
         return {
-            "blue_team": self.blue_team,
-            "red_team": self.red_team,
-            "mode": self.mode,
-            "game_number": self.current_game_idx + 1,
+            "series_id": series.series_id,
+            "mode": series.mode,
+            "best_of": series.best_of,
+            "blue_team_id": game.blue_team_id,
+            "red_team_id": game.red_team_id,
+            "current_game_number": series.current_game_number,
+            "games": [self._game_snapshot(item) for item in series.games],
+            "step_index": step_index,
             "next_turn": next_turn,
-            "locked_blue": sorted(list(self.get_locked_champions("blue"))),
-            "locked_red": sorted(list(self.get_locked_champions("red"))),
-            "current_game": self.current_game.model_dump(),
+            "locked_blue": list(locked_blue),
+            "locked_red": list(locked_red),
+            "unavailable_now": self._unavailable_now(game, step_index),
         }
+
+    @staticmethod
+    def _game_snapshot(game):
+        return {
+            "blue_team_id": game.blue_team_id,
+            "red_team_id": game.red_team_id,
+            "blue_bans": list(game.blue_bans),
+            "red_bans": list(game.red_bans),
+            "blue_picks": list(game.blue_picks),
+            "red_picks": list(game.red_picks),
+            "winner": game.winner,
+        }
+
+    @staticmethod
+    def _step_index(game):
+        return sum(
+            len(getattr(game, f"{side}_{suffix}"))
+            for side in ("blue", "red")
+            for suffix in ("bans", "picks")
+        )
+
+    @staticmethod
+    def _unavailable_now(game, step_index):
+        unavailable = []
+        for turn in DRAFT_SEQUENCE[:step_index]:
+            champion_id = getattr(game, _field_for(turn))[turn.slot - 1]
+            if champion_id not in unavailable:
+                unavailable.append(champion_id)
+        return unavailable
+
+    @staticmethod
+    def _ordered_add(items, champion_id):
+        if champion_id not in items:
+            items.append(champion_id)
+
+    def _locked_champions(self, series):
+        current_game = series.games[-1]
+        blue_locks = []
+        red_locks = []
+        soft_locks_by_team = {}
+
+        for game in series.games[:-1]:
+            for turn in DRAFT_SEQUENCE:
+                if turn.action != "pick":
+                    continue
+                champion_id = getattr(game, _field_for(turn))[turn.slot - 1]
+                if series.mode == "hard":
+                    self._ordered_add(blue_locks, champion_id)
+                    self._ordered_add(red_locks, champion_id)
+                else:
+                    team_id = getattr(game, f"{turn.side}_team_id")
+                    team_locks = soft_locks_by_team.setdefault(team_id, [])
+                    self._ordered_add(team_locks, champion_id)
+
+        if series.mode == "soft":
+            blue_locks = soft_locks_by_team.get(current_game.blue_team_id, [])
+            red_locks = soft_locks_by_team.get(current_game.red_team_id, [])
+
+        return blue_locks, red_locks
+
+    def _replace_current_game(self, game):
+        self._series = replace(self._series, games=self._series.games[:-1] + (game,))
+
+    def _require_series(self):
+        if self._series is None:
+            raise DraftStateError("No active series; call reset_series first")
+        return self._series

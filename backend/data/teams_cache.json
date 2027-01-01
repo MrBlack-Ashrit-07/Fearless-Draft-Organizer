@@ -1,101 +1,380 @@
 {
+  "source": "Leaguepedia (lol.fandom.com, CC BY-SA), 2026 season games, retrieved 2027-01-01",
   "teams": {
-    "Cloud9": {
-      "macro_note": "Prioritizes early bot-side prio and dragon stacking (68% First Dragon rate).",
+    "C9": {
+      "team_id": "C9",
+      "name": "Cloud9",
+      "region": "LCS",
+      "macro_profile": {"early_objective_bias": "Dragon Priority (55%)", "avg_game_time_min": 33.3, "notes": "Took 55% of dragons and 50% of void grubs across 107 games in 2026."},
       "roster": {
         "Top": {
-          "player": "Thanatos",
+          "player_name": "Thanatos",
           "pool": [
-            {"champion": "Aatrox", "games": 9, "win_rate": 0.67},
-            {"champion": "K'Sante", "games": 11, "win_rate": 0.64},
-            {"champion": "Renekton", "games": 6, "win_rate": 0.50},
-            {"champion": "Rumble", "games": 4, "win_rate": 0.75}
+            {"champion_id": "KSante", "games": 16, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Renekton", "games": 16, "win_rate": 0.44, "is_comfort": true},
+            {"champion_id": "Gnar", "games": 14, "win_rate": 0.79, "is_comfort": true},
+            {"champion_id": "Rumble", "games": 12, "win_rate": 0.42, "is_comfort": true},
+            {"champion_id": "Ambessa", "games": 8, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Sion", "games": 6, "win_rate": 0.67, "is_comfort": true}
           ]
         },
         "Jungle": {
-          "player": "Blaber",
+          "player_name": "Blaber",
           "pool": [
-            {"champion": "Sejuani", "games": 10, "win_rate": 0.60},
-            {"champion": "Viego", "games": 8, "win_rate": 0.63},
-            {"champion": "Xin Zhao", "games": 7, "win_rate": 0.57},
-            {"champion": "Wukong", "games": 5, "win_rate": 0.60}
+            {"champion_id": "JarvanIV", "games": 15, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "MonkeyKing", "games": 11, "win_rate": 0.45, "is_comfort": true},
+            {"champion_id": "Sejuani", "games": 10, "win_rate": 0.6, "is_comfort": true},
+            {"champion_id": "Nocturne", "games": 10, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Vi", "games": 9, "win_rate": 0.44, "is_comfort": true},
+            {"champion_id": "XinZhao", "games": 8, "win_rate": 0.5, "is_comfort": true}
           ]
         },
         "Mid": {
-          "player": "Loki",
+          "player_name": "Loki",
           "pool": [
-            {"champion": "Azir", "games": 12, "win_rate": 0.67},
-            {"champion": "Orianna", "games": 9, "win_rate": 0.56},
-            {"champion": "Syndra", "games": 6, "win_rate": 0.67},
-            {"champion": "Ahri", "games": 5, "win_rate": 0.60}
+            {"champion_id": "Orianna", "games": 7, "win_rate": 0.57, "is_comfort": true},
+            {"champion_id": "Sylas", "games": 6, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Syndra", "games": 5, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Akali", "games": 4, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Ryze", "games": 4, "win_rate": 0.25, "is_comfort": true},
+            {"champion_id": "Yone", "games": 4, "win_rate": 0.25, "is_comfort": true}
           ]
         },
         "ADC": {
-          "player": "Berserker",
+          "player_name": "Tactical",
           "pool": [
-            {"champion": "Kai'Sa", "games": 11, "win_rate": 0.73},
-            {"champion": "Varus", "games": 8, "win_rate": 0.63},
-            {"champion": "Xayah", "games": 7, "win_rate": 0.57},
-            {"champion": "Ezreal", "games": 6, "win_rate": 0.50}
+            {"champion_id": "Ezreal", "games": 11, "win_rate": 0.64, "is_comfort": true},
+            {"champion_id": "Kalista", "games": 5, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Ziggs", "games": 5, "win_rate": 0.4, "is_comfort": true},
+            {"champion_id": "Caitlyn", "games": 4, "win_rate": 0.25, "is_comfort": true},
+            {"champion_id": "Yunara", "games": 4, "win_rate": 0.25, "is_comfort": true},
+            {"champion_id": "Jhin", "games": 3, "win_rate": 0.67, "is_comfort": true}
           ]
         },
         "Support": {
-          "player": "Vulcan",
+          "player_name": "Vulcan",
           "pool": [
-            {"champion": "Nautilus", "games": 10, "win_rate": 0.60},
-            {"champion": "Rell", "games": 8, "win_rate": 0.63},
-            {"champion": "Alistar", "games": 7, "win_rate": 0.57},
-            {"champion": "Braum", "games": 5, "win_rate": 0.60}
+            {"champion_id": "Bard", "games": 12, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Karma", "games": 12, "win_rate": 0.42, "is_comfort": true},
+            {"champion_id": "Nautilus", "games": 11, "win_rate": 0.45, "is_comfort": true},
+            {"champion_id": "Nami", "games": 10, "win_rate": 0.7, "is_comfort": true},
+            {"champion_id": "Lulu", "games": 10, "win_rate": 0.3, "is_comfort": true},
+            {"champion_id": "Seraphine", "games": 9, "win_rate": 0.78, "is_comfort": true}
           ]
         }
       }
     },
     "T1": {
-      "macro_note": "Heavy mid-lane tempo control with aggressive Baron setups around 20-23 minutes.",
+      "team_id": "T1",
+      "name": "T1",
+      "region": "LCK",
+      "macro_profile": {"early_objective_bias": "Dragon Priority (52%)", "avg_game_time_min": 32.6, "notes": "Took 52% of dragons and 35% of void grubs across 178 games in 2026."},
       "roster": {
         "Top": {
-          "player": "Doran",
+          "player_name": "Doran",
           "pool": [
-            {"champion": "Gnar", "games": 10, "win_rate": 0.70},
-            {"champion": "Gragas", "games": 7, "win_rate": 0.57},
-            {"champion": "Ambessa", "games": 5, "win_rate": 0.80},
-            {"champion": "Jax", "games": 6, "win_rate": 0.67}
+            {"champion_id": "Jayce", "games": 24, "win_rate": 0.75, "is_comfort": true},
+            {"champion_id": "Ambessa", "games": 22, "win_rate": 0.55, "is_comfort": true},
+            {"champion_id": "Gnar", "games": 15, "win_rate": 0.53, "is_comfort": true},
+            {"champion_id": "Rumble", "games": 13, "win_rate": 0.69, "is_comfort": true},
+            {"champion_id": "Sion", "games": 11, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "KSante", "games": 10, "win_rate": 0.8, "is_comfort": true}
           ]
         },
         "Jungle": {
-          "player": "Oner",
+          "player_name": "Oner",
           "pool": [
-            {"champion": "Lee Sin", "games": 11, "win_rate": 0.73},
-            {"champion": "Vi", "games": 9, "win_rate": 0.67},
-            {"champion": "Maokai", "games": 6, "win_rate": 0.50},
-            {"champion": "Poppy", "games": 5, "win_rate": 0.60}
+            {"champion_id": "Vi", "games": 26, "win_rate": 0.88, "is_comfort": true},
+            {"champion_id": "XinZhao", "games": 24, "win_rate": 0.75, "is_comfort": true},
+            {"champion_id": "JarvanIV", "games": 20, "win_rate": 0.6, "is_comfort": true},
+            {"champion_id": "Nocturne", "games": 18, "win_rate": 0.61, "is_comfort": true},
+            {"champion_id": "LeeSin", "games": 16, "win_rate": 0.69, "is_comfort": true},
+            {"champion_id": "Pantheon", "games": 12, "win_rate": 0.33, "is_comfort": true}
           ]
         },
         "Mid": {
-          "player": "Faker",
+          "player_name": "Faker",
           "pool": [
-            {"champion": "Azir", "games": 14, "win_rate": 0.71},
-            {"champion": "Orianna", "games": 10, "win_rate": 0.70},
-            {"champion": "Taliyah", "games": 7, "win_rate": 0.71},
-            {"champion": "Ahri", "games": 8, "win_rate": 0.63}
+            {"champion_id": "Ryze", "games": 21, "win_rate": 0.57, "is_comfort": true},
+            {"champion_id": "Anivia", "games": 17, "win_rate": 0.65, "is_comfort": true},
+            {"champion_id": "Orianna", "games": 17, "win_rate": 0.65, "is_comfort": true},
+            {"champion_id": "Azir", "games": 15, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Akali", "games": 13, "win_rate": 0.77, "is_comfort": true},
+            {"champion_id": "Cassiopeia", "games": 13, "win_rate": 0.62, "is_comfort": true}
           ]
         },
         "ADC": {
-          "player": "Gumayusi",
+          "player_name": "Peyz",
           "pool": [
-            {"champion": "Varus", "games": 12, "win_rate": 0.75},
-            {"champion": "Jhin", "games": 9, "win_rate": 0.67},
-            {"champion": "Xayah", "games": 8, "win_rate": 0.63},
-            {"champion": "Ashe", "games": 7, "win_rate": 0.71}
+            {"champion_id": "Jhin", "games": 21, "win_rate": 0.71, "is_comfort": true},
+            {"champion_id": "Lucian", "games": 16, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Caitlyn", "games": 15, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Ezreal", "games": 13, "win_rate": 0.54, "is_comfort": true},
+            {"champion_id": "Ashe", "games": 10, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Sivir", "games": 10, "win_rate": 0.7, "is_comfort": true}
           ]
         },
         "Support": {
-          "player": "Keria",
+          "player_name": "Keria",
           "pool": [
-            {"champion": "Bard", "games": 9, "win_rate": 0.78},
-            {"champion": "Renata Glasc", "games": 8, "win_rate": 0.75},
-            {"champion": "Rakan", "games": 10, "win_rate": 0.60},
-            {"champion": "Nautilus", "games": 7, "win_rate": 0.57}
+            {"champion_id": "Milio", "games": 16, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Lulu", "games": 14, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Neeko", "games": 13, "win_rate": 0.69, "is_comfort": true},
+            {"champion_id": "Camille", "games": 13, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Bard", "games": 12, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Karma", "games": 11, "win_rate": 0.55, "is_comfort": true}
+          ]
+        }
+      }
+    },
+    "GEN": {
+      "team_id": "GEN",
+      "name": "Gen.G",
+      "region": "LCK",
+      "macro_profile": {"early_objective_bias": "Dragon Priority (60%)", "avg_game_time_min": 32.1, "notes": "Took 60% of dragons and 60% of void grubs across 148 games in 2026."},
+      "roster": {
+        "Top": {
+          "player_name": "Kiin",
+          "pool": [
+            {"champion_id": "Ambessa", "games": 19, "win_rate": 0.79, "is_comfort": true},
+            {"champion_id": "Sion", "games": 13, "win_rate": 0.92, "is_comfort": true},
+            {"champion_id": "Rumble", "games": 12, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Olaf", "games": 10, "win_rate": 1.0, "is_comfort": true},
+            {"champion_id": "Gnar", "games": 9, "win_rate": 0.78, "is_comfort": true},
+            {"champion_id": "Renekton", "games": 9, "win_rate": 0.78, "is_comfort": true}
+          ]
+        },
+        "Jungle": {
+          "player_name": "Canyon",
+          "pool": [
+            {"champion_id": "Pantheon", "games": 18, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "XinZhao", "games": 16, "win_rate": 0.56, "is_comfort": true},
+            {"champion_id": "LeeSin", "games": 15, "win_rate": 0.93, "is_comfort": true},
+            {"champion_id": "JarvanIV", "games": 15, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Vi", "games": 14, "win_rate": 0.64, "is_comfort": true},
+            {"champion_id": "Skarner", "games": 12, "win_rate": 0.92, "is_comfort": true}
+          ]
+        },
+        "Mid": {
+          "player_name": "Chovy",
+          "pool": [
+            {"champion_id": "Ryze", "games": 19, "win_rate": 0.74, "is_comfort": true},
+            {"champion_id": "Galio", "games": 18, "win_rate": 0.83, "is_comfort": true},
+            {"champion_id": "Anivia", "games": 15, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "Annie", "games": 12, "win_rate": 0.58, "is_comfort": true},
+            {"champion_id": "Syndra", "games": 8, "win_rate": 0.88, "is_comfort": true},
+            {"champion_id": "Akali", "games": 8, "win_rate": 0.62, "is_comfort": true}
+          ]
+        },
+        "ADC": {
+          "player_name": "Ruler",
+          "pool": [
+            {"champion_id": "Jhin", "games": 22, "win_rate": 0.77, "is_comfort": true},
+            {"champion_id": "Ezreal", "games": 19, "win_rate": 0.68, "is_comfort": true},
+            {"champion_id": "Yunara", "games": 16, "win_rate": 0.69, "is_comfort": true},
+            {"champion_id": "Ashe", "games": 15, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "Caitlyn", "games": 10, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Corki", "games": 10, "win_rate": 0.7, "is_comfort": true}
+          ]
+        },
+        "Support": {
+          "player_name": "Duro",
+          "pool": [
+            {"champion_id": "Seraphine", "games": 20, "win_rate": 0.75, "is_comfort": true},
+            {"champion_id": "Bard", "games": 14, "win_rate": 0.79, "is_comfort": true},
+            {"champion_id": "Rakan", "games": 13, "win_rate": 0.77, "is_comfort": true},
+            {"champion_id": "Karma", "games": 13, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Neeko", "games": 10, "win_rate": 0.8, "is_comfort": true},
+            {"champion_id": "Shen", "games": 10, "win_rate": 0.7, "is_comfort": true}
+          ]
+        }
+      }
+    },
+    "G2": {
+      "team_id": "G2",
+      "name": "G2 Esports",
+      "region": "LEC",
+      "macro_profile": {"early_objective_bias": "Dragon Priority (54%)", "avg_game_time_min": 33.1, "notes": "Took 54% of dragons and 50% of void grubs across 136 games in 2026."},
+      "roster": {
+        "Top": {
+          "player_name": "BrokenBlade",
+          "pool": [
+            {"champion_id": "KSante", "games": 24, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Rumble", "games": 13, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Kled", "games": 12, "win_rate": 0.92, "is_comfort": true},
+            {"champion_id": "Gnar", "games": 11, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "Sion", "games": 8, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Yasuo", "games": 7, "win_rate": 0.43, "is_comfort": true}
+          ]
+        },
+        "Jungle": {
+          "player_name": "SkewMond",
+          "pool": [
+            {"champion_id": "XinZhao", "games": 22, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "JarvanIV", "games": 17, "win_rate": 0.71, "is_comfort": true},
+            {"champion_id": "Pantheon", "games": 15, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Skarner", "games": 12, "win_rate": 0.75, "is_comfort": true},
+            {"champion_id": "MonkeyKing", "games": 10, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Vi", "games": 9, "win_rate": 0.78, "is_comfort": true}
+          ]
+        },
+        "Mid": {
+          "player_name": "Caps",
+          "pool": [
+            {"champion_id": "Ahri", "games": 15, "win_rate": 0.6, "is_comfort": true},
+            {"champion_id": "Orianna", "games": 13, "win_rate": 0.92, "is_comfort": true},
+            {"champion_id": "Ryze", "games": 11, "win_rate": 0.55, "is_comfort": true},
+            {"champion_id": "Leblanc", "games": 10, "win_rate": 0.7, "is_comfort": true},
+            {"champion_id": "Viktor", "games": 9, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Azir", "games": 8, "win_rate": 0.75, "is_comfort": true}
+          ]
+        },
+        "ADC": {
+          "player_name": "Hans Sama",
+          "pool": [
+            {"champion_id": "Yunara", "games": 19, "win_rate": 0.63, "is_comfort": true},
+            {"champion_id": "Ezreal", "games": 16, "win_rate": 0.56, "is_comfort": true},
+            {"champion_id": "Ashe", "games": 14, "win_rate": 0.86, "is_comfort": true},
+            {"champion_id": "Sivir", "games": 10, "win_rate": 1.0, "is_comfort": true},
+            {"champion_id": "Corki", "games": 10, "win_rate": 0.6, "is_comfort": true},
+            {"champion_id": "Varus", "games": 10, "win_rate": 0.6, "is_comfort": true}
+          ]
+        },
+        "Support": {
+          "player_name": "Labrov",
+          "pool": [
+            {"champion_id": "Lulu", "games": 19, "win_rate": 0.68, "is_comfort": true},
+            {"champion_id": "Bard", "games": 12, "win_rate": 0.75, "is_comfort": true},
+            {"champion_id": "Nautilus", "games": 12, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Alistar", "games": 11, "win_rate": 0.82, "is_comfort": true},
+            {"champion_id": "Seraphine", "games": 11, "win_rate": 0.82, "is_comfort": true},
+            {"champion_id": "Karma", "games": 9, "win_rate": 0.56, "is_comfort": true}
+          ]
+        }
+      }
+    },
+    "BLG": {
+      "team_id": "BLG",
+      "name": "Bilibili Gaming",
+      "region": "LPL",
+      "macro_profile": {"early_objective_bias": "Dragon Priority (58%)", "avg_game_time_min": 33.0, "notes": "Took 58% of dragons and 46% of void grubs across 196 games in 2026."},
+      "roster": {
+        "Top": {
+          "player_name": "Bin",
+          "pool": [
+            {"champion_id": "Gnar", "games": 28, "win_rate": 0.86, "is_comfort": true},
+            {"champion_id": "Sion", "games": 18, "win_rate": 0.72, "is_comfort": true},
+            {"champion_id": "Ambessa", "games": 17, "win_rate": 0.76, "is_comfort": true},
+            {"champion_id": "Renekton", "games": 17, "win_rate": 0.59, "is_comfort": true},
+            {"champion_id": "Rumble", "games": 15, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "Jayce", "games": 15, "win_rate": 0.6, "is_comfort": true}
+          ]
+        },
+        "Jungle": {
+          "player_name": "Xun",
+          "pool": [
+            {"champion_id": "Pantheon", "games": 29, "win_rate": 0.72, "is_comfort": true},
+            {"champion_id": "JarvanIV", "games": 26, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "Naafiri", "games": 22, "win_rate": 0.73, "is_comfort": true},
+            {"champion_id": "XinZhao", "games": 19, "win_rate": 0.74, "is_comfort": true},
+            {"champion_id": "LeeSin", "games": 18, "win_rate": 0.83, "is_comfort": true},
+            {"champion_id": "Vi", "games": 16, "win_rate": 0.75, "is_comfort": true}
+          ]
+        },
+        "Mid": {
+          "player_name": "Knight",
+          "pool": [
+            {"champion_id": "Ryze", "games": 22, "win_rate": 0.86, "is_comfort": true},
+            {"champion_id": "Orianna", "games": 21, "win_rate": 0.9, "is_comfort": true},
+            {"champion_id": "Syndra", "games": 14, "win_rate": 0.79, "is_comfort": true},
+            {"champion_id": "Akali", "games": 14, "win_rate": 0.71, "is_comfort": true},
+            {"champion_id": "Aurora", "games": 14, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Annie", "games": 12, "win_rate": 0.83, "is_comfort": true}
+          ]
+        },
+        "ADC": {
+          "player_name": "Viper",
+          "pool": [
+            {"champion_id": "Ezreal", "games": 32, "win_rate": 0.81, "is_comfort": true},
+            {"champion_id": "Ashe", "games": 21, "win_rate": 0.86, "is_comfort": true},
+            {"champion_id": "Yunara", "games": 18, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Varus", "games": 14, "win_rate": 0.64, "is_comfort": true},
+            {"champion_id": "Caitlyn", "games": 13, "win_rate": 0.54, "is_comfort": true},
+            {"champion_id": "Sivir", "games": 12, "win_rate": 0.75, "is_comfort": true}
+          ]
+        },
+        "Support": {
+          "player_name": "ON",
+          "pool": [
+            {"champion_id": "Bard", "games": 27, "win_rate": 0.63, "is_comfort": true},
+            {"champion_id": "Alistar", "games": 23, "win_rate": 0.65, "is_comfort": true},
+            {"champion_id": "Seraphine", "games": 22, "win_rate": 0.86, "is_comfort": true},
+            {"champion_id": "Lulu", "games": 17, "win_rate": 0.76, "is_comfort": true},
+            {"champion_id": "Rakan", "games": 13, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Camille", "games": 12, "win_rate": 0.83, "is_comfort": true}
+          ]
+        }
+      }
+    },
+    "TL": {
+      "team_id": "TL",
+      "name": "Team Liquid",
+      "region": "LCS",
+      "macro_profile": {"early_objective_bias": "Dragon Priority (54%)", "avg_game_time_min": 32.6, "notes": "Took 54% of dragons and 44% of void grubs across 108 games in 2026."},
+      "roster": {
+        "Top": {
+          "player_name": "Morgan",
+          "pool": [
+            {"champion_id": "Renekton", "games": 13, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Rumble", "games": 13, "win_rate": 0.54, "is_comfort": true},
+            {"champion_id": "Gnar", "games": 13, "win_rate": 0.46, "is_comfort": true},
+            {"champion_id": "Ornn", "games": 12, "win_rate": 0.92, "is_comfort": true},
+            {"champion_id": "Ambessa", "games": 9, "win_rate": 0.78, "is_comfort": true},
+            {"champion_id": "Sion", "games": 8, "win_rate": 0.62, "is_comfort": true}
+          ]
+        },
+        "Jungle": {
+          "player_name": "Josedeodo",
+          "pool": [
+            {"champion_id": "JarvanIV", "games": 15, "win_rate": 0.47, "is_comfort": true},
+            {"champion_id": "Pantheon", "games": 13, "win_rate": 0.85, "is_comfort": true},
+            {"champion_id": "XinZhao", "games": 12, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "LeeSin", "games": 11, "win_rate": 0.82, "is_comfort": true},
+            {"champion_id": "Naafiri", "games": 9, "win_rate": 0.89, "is_comfort": true},
+            {"champion_id": "Nocturne", "games": 9, "win_rate": 0.67, "is_comfort": true}
+          ]
+        },
+        "Mid": {
+          "player_name": "Quid",
+          "pool": [
+            {"champion_id": "Ryze", "games": 18, "win_rate": 0.83, "is_comfort": true},
+            {"champion_id": "Orianna", "games": 14, "win_rate": 0.71, "is_comfort": true},
+            {"champion_id": "Yone", "games": 9, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Ahri", "games": 8, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Viktor", "games": 8, "win_rate": 0.5, "is_comfort": true},
+            {"champion_id": "Akali", "games": 7, "win_rate": 0.71, "is_comfort": true}
+          ]
+        },
+        "ADC": {
+          "player_name": "Yeon",
+          "pool": [
+            {"champion_id": "Lucian", "games": 14, "win_rate": 0.86, "is_comfort": true},
+            {"champion_id": "Xayah", "games": 13, "win_rate": 0.77, "is_comfort": true},
+            {"champion_id": "Ezreal", "games": 13, "win_rate": 0.54, "is_comfort": true},
+            {"champion_id": "Ashe", "games": 12, "win_rate": 0.83, "is_comfort": true},
+            {"champion_id": "Caitlyn", "games": 8, "win_rate": 0.62, "is_comfort": true},
+            {"champion_id": "Jhin", "games": 8, "win_rate": 0.38, "is_comfort": true}
+          ]
+        },
+        "Support": {
+          "player_name": "CoreJJ",
+          "pool": [
+            {"champion_id": "Rakan", "games": 15, "win_rate": 0.67, "is_comfort": true},
+            {"champion_id": "Nami", "games": 11, "win_rate": 0.82, "is_comfort": true},
+            {"champion_id": "Seraphine", "games": 11, "win_rate": 0.82, "is_comfort": true},
+            {"champion_id": "Neeko", "games": 11, "win_rate": 0.64, "is_comfort": true},
+            {"champion_id": "Rell", "games": 11, "win_rate": 0.64, "is_comfort": true},
+            {"champion_id": "Bard", "games": 9, "win_rate": 0.56, "is_comfort": true}
           ]
         }
       }
